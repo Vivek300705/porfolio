@@ -1,26 +1,128 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-headline: "Newsreader", serif;
+  --font-body: "Space Grotesk", sans-serif;
+  --font-label: "Space Grotesk", sans-serif;
+  --font-mono: "Space Grotesk", sans-serif;
+
+  /* Orange fire palette */
+  --color-primary: #ffb4a4;
+  --color-primary-container: #ff5633;
+  --color-on-primary: #630e00;
+  --color-on-primary-container: #570b00;
+  --color-secondary: #ffb781;
+  --color-secondary-container: #ff8a0d;
+  --color-surface: #131313;
+  --color-surface-low: #1c1b1b;
+  --color-surface-mid: #201f1f;
+  --color-surface-high: #2a2a2a;
+  --color-surface-lowest: #0e0e0e;
+  --color-surface-highest: #353534;
+  --color-on-surface: #e5e2e1;
+  --color-on-surface-variant: #e9bdb3;
+  --color-outline-variant: #5e3f38;
+  --color-outline: #af887f;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+/* ─── Base reset ─── */
+*, *::before, *::after { box-sizing: border-box; }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  cursor: none;
+  perspective: 1000px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: #131313;
+  color: #e5e2e1;
+  font-family: "Space Grotesk", sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
+
+*, a, button { cursor: none !important; }
+
+/* ─── Grain overlay ─── */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+/* ─── Font utilities ─── */
+.font-headline { font-family: "Newsreader", serif; }
+.font-body { font-family: "Space Grotesk", sans-serif; }
+.font-label { font-family: "Space Grotesk", sans-serif; }
+.font-mono { font-family: "Space Grotesk", sans-serif; }
+
+/* ─── Text outline ─── */
+.text-outline {
+  -webkit-text-stroke: 1px rgba(229, 226, 225, 0.3);
+  color: transparent;
+}
+.text-outline-fire {
+  -webkit-text-stroke: 1px rgba(255, 86, 51, 0.6);
+  color: transparent;
+}
+
+/* ─── Opposite-reveal hover effect ─── */
+.opposite-reveal {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.opposite-reveal .text-original,
+.opposite-reveal .text-opposite {
+  display: block;
+  transition: transform 0.6s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.opposite-reveal .text-opposite {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  color: #ff5633;
+}
+.opposite-reveal:hover .text-original { transform: translateY(-100%); }
+.opposite-reveal:hover .text-opposite { transform: translateY(-100%); }
+
+/* ─── Clip-path project reveal ─── */
+.project-reveal-mask {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+}
+.project-reveal-mask.is-visible {
+  clip-path: inset(0 0 0 0);
+}
+
+/* ─── Image distort 3D ─── */
+.distort-image {
+  transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ─── Marquee ─── */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee 20s linear infinite;
+  display: flex;
+  width: max-content;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #131313; }
+::-webkit-scrollbar-thumb { background: #ff5633; }
+
+/* ─── Selection ─── */
+::selection { background: #ff5633; color: #570b00; }
