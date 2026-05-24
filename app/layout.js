@@ -1,34 +1,33 @@
-import { Space_Grotesk, Newsreader } from "next/font/google";
+import { Balsamiq_Sans, Shadows_Into_Light } from "next/font/google";
 import "./globals.css";
+import { Providers } from "./providers";
 
-const spaceGrotesk = Space_Grotesk({
+const headlineFont = Balsamiq_Sans({
   subsets: ["latin"],
-  variable: "--font-body",
-  display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "700"],
+  variable: "--font-headline",
 });
 
-const newsreader = Newsreader({
+const bodyFont = Shadows_Into_Light({
   subsets: ["latin"],
-  variable: "--font-headline",
-  display: "swap",
-  weight: ["200", "300", "400", "500", "600", "700", "800"],
-  style: ["normal", "italic"],
+  weight: ["400"],
+  variable: "--font-body",
 });
 
 export const metadata = {
-  title: "Vivek Kumar Sulaniya — Full Stack Engineer",
-  description:
-    "Building production-grade systems that work at scale. Full Stack Developer specializing in React, Node.js, and cloud infrastructure.",
-  keywords: ["Full Stack Developer", "Competitive Programmer", "React", "Node.js", "Portfolio"],
-  authors: [{ name: "Vivek Kumar Sulaniya" }],
+  title: "VKS | Portfolio",
+  description: "Portfolio of Vivek Kumar Sulaniya, Full Stack Developer",
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark">
-      <body className={`${spaceGrotesk.variable} ${newsreader.variable}`}>
-        {children}
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className={`${headlineFont.variable} ${bodyFont.variable} antialiased selection:bg-[#ff5633] selection:text-white`}
+      >
+        <Providers>
+          {children}
+        </Providers>
       </body>
     </html>
   );

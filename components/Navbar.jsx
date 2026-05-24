@@ -1,103 +1,76 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
-
-const navLinks = [
-  { label: "WORK", alt: "EXECUTION", href: "#work" },
-  { label: "ABOUT", alt: "STORY", href: "#about" },
-  { label: "SKILLS", alt: "ARSENAL", href: "#skills" },
-  { label: "CONTACT", alt: "COLLAB", href: "#connect" },
-];
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { personal } from "@/lib/data";
+import { useTheme } from "next-themes";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const lastY = useRef(0);
+  const [mounted, setMounted] = useState(false);
+  const { theme, setTheme } = useTheme();
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      setScrolled(y > 50);
-      setHidden(y > lastY.current && y > 100);
-      lastY.current = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    setMounted(true);
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   return (
     <motion.nav
-      animate={{ y: hidden ? -100 : 0 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed top-0 w-full z-50 flex justify-between items-center px-8 py-6 transition-all duration-500 ${
-        scrolled ? "bg-[#131313]/80 backdrop-blur-xl border-b border-white/5" : "bg-transparent"
-      }`}
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.8, ease: "easeOut" }}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? "py-2" : "py-6"}`}
     >
-      {/* Logo */}
-      <a
-        href="#hero"
-        className="font-headline italic text-xl font-black tracking-tight text-[#ff5633] uppercase"
-      >
-        VIVEK KUMAR SULANIYA
-      </a>
-
-      {/* Desktop Nav */}
-      <div className="hidden md:flex gap-12 items-center">
-        {navLinks.map((link) => (
-          <a
-            key={link.label}
-            href={link.href}
-            className="font-label text-xs uppercase tracking-[0.2em] text-white/40 hover:text-[#ff5633] transition-colors duration-300"
-          >
-            <span className="opposite-reveal">
-              <span className="text-original">{link.label}</span>
-              <span className="text-opposite">{link.alt}</span>
+      <div className="max-w-7xl mx-auto px-6">
+        <div className={`flex items-center justify-between transition-all duration-300 ${scrolled ? "sticker px-8 py-3" : "px-4"}`}>
+          
+          {/* Logo */}
+          <div className="font-headline font-bold text-3xl flex items-center gap-2">
+            <span className="inline-block bg-[#ff5633] text-white px-2 py-1 transform -rotate-6 shadow-sm border-2 border-[#2c3328]">
+              {personal.initials}
             </span>
-          </a>
-        ))}
-      </div>
+          </div>
 
-      {/* CTA */}
-      <a
-        href="mailto:vivekkumarsulaniya@gmail.com"
-        className="hidden md:block bg-[#ff5633] text-[#570b00] px-8 py-3 font-label font-bold uppercase tracking-widest text-xs hover:brightness-125 transition-all duration-150"
-      >
-        HIRE ME
-      </a>
-
-      {/* Mobile toggle */}
-      <button
-        className="md:hidden text-white/60 hover:text-white transition-colors"
-        onClick={() => setMobileOpen(!mobileOpen)}
-      >
-        <span className="font-mono text-xs uppercase tracking-widest">
-          {mobileOpen ? "CLOSE" : "MENU"}
-        </span>
-      </button>
-
-      {/* Mobile panel */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="absolute top-full left-0 right-0 bg-[#131313] border-b border-white/5"
-          >
-            {navLinks.map((link) => (
+          {/* Desktop Links */}
+          <div className="hidden md:flex items-center gap-8">
+            {["About", "Projects", "Skills", "Connect"].map((item) => (
               <a
-                key={link.label}
-                href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="block px-8 py-5 border-b border-white/5 font-label text-xs uppercase tracking-[0.2em] text-white/40 hover:text-[#ff5633] transition-colors"
+                key={item}
+                href={`#${item.toLowerCase()}`}
+                className="font-headline text-xl relative group drop-shadow-md"
               >
-                {link.label}
+                <span className="relative z-10">{item}</span>
+                <span className="absolute left-0 bottom-1 w-full h-3 bg-[#fbd341] -z-10 -rotate-2 scale-x-0 group-hover:scale-x-100 transition-transform origin-left"></span>
               </a>
             ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
+            
+            {/* Theme Toggle */}
+            {mounted && (
+              <button
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="sticker-yellow flex items-center justify-center w-10 h-10 hover:scale-110 transition-transform"
+                title="Toggle Theme"
+              >
+                {theme === "dark" ? (
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                ) : (
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                )}
+              </button>
+            )}
+
+            <a 
+              href="mailto:vivekkumarsulaniya@gmail.com"
+              className="sticker-green px-6 py-2 font-headline text-xl transform hover:rotate-3 transition-transform"
+            >
+              Hire Me
+            </a>
+          </div>
+
+        </div>
+      </div>
     </motion.nav>
   );
 }
